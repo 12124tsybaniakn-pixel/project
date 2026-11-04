@@ -1,0 +1,18 @@
+﻿@model TaskFormViewModel
+@{
+    var isEdit = Model.Id != 0;
+    ViewData["Title"] = isEdit ? "Редагувати завдання" : "Нове завдання";
+    ViewData["ActivePage"] = "Tasks";
+}
+<header class="page-header"><div><p class="eyebrow">МІЙ НАВЧАЛЬНИЙ ПЛАН</p><h1>@(isEdit ? "Редагувати завдання" : "Нове завдання")</h1><p class="page-subtitle">Додай деталі, щоб чітко спланувати наступний крок.</p></div></header>
+<section class="panel form-panel">
+    <form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@(isEdit ? Model.Id : null)" method="post" class="form-stack">
+        <input asp-for="Id" type="hidden"/>
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <label asp-for="Title"></label><input asp-for="Title" placeholder="Наприклад, підготуватися до іспиту"/><span asp-validation-for="Title" class="field-error"></span>
+        <label asp-for="Description"></label><textarea asp-for="Description" rows="4" placeholder="Що потрібно зробити?"></textarea><span asp-validation-for="Description" class="field-error"></span>
+        <div class="form-row"><div><label asp-for="Category"></label><input asp-for="Category" placeholder="Наприклад, Програмування"/><span asp-validation-for="Category" class="field-error"></span></div><div><label asp-for="DueDate"></label><input asp-for="DueDate"/><span asp-validation-for="DueDate" class="field-error"></span></div></div>
+        <label asp-for="Status"></label><select asp-for="Status" asp-items="Html.GetEnumSelectList<TaskState>()"></select>
+        <div class="form-actions"><a class="button button-quiet" asp-action="Index">Скасувати</a><button class="button button-primary" type="submit">@(isEdit ? "Зберегти зміни" : "Створити завдання")</button></div>
+    </form>
+</section>

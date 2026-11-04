@@ -1,0 +1,11 @@
+﻿@{
+    ViewData["Title"] = "Налаштування";
+    ViewData["ActivePage"] = "Settings";
+}
+<header class="page-header"><div><p class="eyebrow">ТВОЄ СЕРЕДОВИЩЕ</p><h1>Налаштування</h1><p class="page-subtitle">Налаштуй StudyPlanner під себе.</p></div></header>
+<div class="settings-grid">
+    <section class="panel settings-card"><div class="section-heading"><div><p class="eyebrow">ПРОФІЛЬ</p><h2>Як до тебе звертатися?</h2></div></div>
+        <form id="profile-form" class="form-stack"><label for="profile-name">Твоє ім’я</label><input id="profile-name" name="name" maxlength="40" placeholder="Наприклад, Олександр"/><p class="form-hint">Ім’я збережеться у цьому браузері.</p><div class="form-actions"><button class="button button-primary" type="submit">Зберегти ім’я</button></div><p class="settings-message" id="profile-message" role="status" hidden></p></form>
+    </section>
+    <section class="panel settings-card"><div class="section-heading"><div><p class="eyebrow">ЗОВНІШНІЙ ВИГЛЯД</p><h2>Тема оформлення</h2></div></div><p class="settings-description">Обери комфортний вигляд для свого робочого простору.</p><label class="theme-choice"><span><strong>Світла тема</strong><small>Чиста та спокійна палітра</small></span><input id="theme-toggle" type="checkbox" aria-label="Увімкнути темну тему"/></label><div class="account-security"><span>Безпека облікового запису</span><a class="button button-secondary" asp-controller="Account" asp-action="ChangePassword">Змінити пароль</a></div></section>
+</div>

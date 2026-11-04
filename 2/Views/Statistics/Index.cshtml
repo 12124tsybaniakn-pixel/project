@@ -1,0 +1,23 @@
+﻿@model StatisticsViewModel
+@{
+    ViewData["Title"] = "Статистика";
+    ViewData["ActivePage"] = "Statistics";
+    var maxCompleted = Math.Max(1, Model.LastSevenDays.Max(item => item.Completed));
+    var maxCategory = Math.Max(1, Model.Categories.Count == 0 ? 0 : Model.Categories.Max(item => item.Count));
+}
+<header class="page-header"><div><p class="eyebrow">ТВОЇ РЕЗУЛЬТАТИ</p><h1>Статистика</h1><p class="page-subtitle">Відстежуй прогрес і помічай, як багато вже зроблено.</p></div></header>
+<section class="stats-grid stats-grid-three">
+    <article class="stat-card"><div class="stat-label"><span class="stat-icon blue">▤</span>Усього завдань</div><strong>@Model.TotalTasks</strong><span class="stat-note">У навчальному плані</span></article>
+    <article class="stat-card"><div class="stat-label"><span class="stat-icon green">✓</span>Виконано</div><strong>@Model.CompletionPercent<span class="stat-suffix">%</span></strong><span class="stat-note">@Model.CompletedTasks із @Model.TotalTasks завдань</span><div class="progress-track"><span style="width: @Model.CompletionPercent%"></span></div></article>
+    <article class="stat-card"><div class="stat-label"><span class="stat-icon red">!</span>Прострочено</div><strong>@Model.OverdueTasks</strong><span class="stat-note">Потребують уваги</span></article>
+</section>
+<div class="content-grid">
+    <section class="panel chart-panel"><div class="section-heading"><div><p class="eyebrow">ОСТАННІ 7 ДНІВ</p><h2>Виконані завдання</h2></div></div>
+        @if (Model.TotalTasks == 0) { <p class="muted-copy">Створи завдання, щоб побачити свій прогрес.</p> }
+        else { <div class="bar-chart">@foreach (var day in Model.LastSevenDays) { var height = day.Completed == 0 ? 4 : Math.Max(10, day.Completed * 100 / maxCompleted); <div class="bar-column"><span class="bar-value">@(day.Completed == 0 ? "" : day.Completed)</span><div class="bar-track"><span style="height: @height%"></span></div><span class="bar-label">@day.Label</span></div> }</div> }
+    </section>
+    <section class="panel chart-panel"><div class="section-heading"><div><p class="eyebrow">НАВЧАЛЬНІ НАПРЯМИ</p><h2>За предметами</h2></div></div>
+        @if (Model.Categories.Count == 0) { <p class="muted-copy">Категорії з’являться після створення завдань.</p> }
+        else { <div class="category-chart">@foreach (var category in Model.Categories) { var width = Math.Max(5, category.Count * 100 / maxCategory); <div class="category-row"><div><span>@category.Name</span><strong>@category.Count</strong></div><div class="category-track"><span style="width: @width%"></span></div></div> }</div> }
+    </section>
+</div>

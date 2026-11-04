@@ -1,0 +1,49 @@
+﻿@model TaskListViewModel
+@{
+    ViewData["Title"] = "Мої завдання";
+    ViewData["ActivePage"] = "Tasks";
+}
+<header class="page-header">
+    <div><p class="eyebrow">ТВІЙ НАВЧАЛЬНИЙ ПЛАН</p><h1>Мої завдання</h1><p class="page-subtitle">Знайди потрібне та тримай усе під контролем.</p></div>
+    <a class="button button-primary" asp-action="Create">+ Додати завдання</a>
+</header>
+<section class="panel">
+    <form method="get" class="filter-bar">
+        <label class="search-field"><span aria-hidden="true">⌕</span><input type="search" name="search" value="@Model.Search" placeholder="Пошук завдань..."/></label>
+        <select name="category" aria-label="Категорія"><option value="">Усі предмети</option>@foreach (var category in Model.Categories) { <option value="@category" selected="@(Model.Category == category)">@category</option> }</select>
+        <select name="status" aria-label="Статус">
+            <option value="">Усі статуси</option>
+            <option value="NotStarted" selected="@(Model.Status == "NotStarted")">Не розпочато</option>
+            <option value="InProgress" selected="@(Model.Status == "InProgress")">У процесі</option>
+            <option value="Completed" selected="@(Model.Status == "Completed")">Виконано</option>
+        </select>
+        <select name="sort" aria-label="Сортування"><option value="dueDate" selected="@(Model.Sort == "dueDate")">За терміном</option><option value="created" selected="@(Model.Sort == "created")">Найновіші</option><option value="title" selected="@(Model.Sort == "title")">За назвою</option></select>
+        <button class="button button-secondary" type="submit">Застосувати</button>
+    </form>
+    @if (Model.Tasks.Count == 0)
+    {
+        <div class="empty-state"><span class="empty-icon">⌕</span><h3>Завдань не знайдено</h3><p>Зміни фільтри або створи нове завдання.</p><a class="button button-primary" asp-action="Create">Додати завдання</a></div>
+    }
+    else
+    {
+        <div class="task-list full-task-list">
+            @foreach (var task in Model.Tasks)
+            {
+                var overdue = task.IsOverdue(DateOnly.FromDateTime(DateTime.Today));
+                var statusClass = overdue ? "overdue" : task.Status.ToString().ToLowerInvariant();
+                var statusLabel = overdue ? "Прострочено" : task.Status switch { TaskState.Completed => "Виконано", TaskState.InProgress => "У процесі", _ => "Не розпочато" };
+                <article class="task-row task-row-full">
+                    <span class="task-check @(task.Status == TaskState.Completed ? "checked" : "")">@(task.Status == TaskState.Completed ? "✓" : "")</span>
+                    <a class="task-main" asp-action="Edit" asp-route-id="@task.Id"><strong>@task.Title</strong><span>@task.Category@if (!string.IsNullOrWhiteSpace(task.Description)) { <text> · @task.Description</text> }</span></a>
+                    <span class="task-due">@if (task.DueDate.HasValue) { @task.DueDate.Value.ToString("d MMM yyyy", new System.Globalization.CultureInfo("uk-UA")) } else { <text>Без терміну</text> }</span>
+                    <span class="status-badge @statusClass">@statusLabel</span>
+                    <div class="task-actions">
+                        <form asp-action="SetStatus" asp-route-id="@task.Id" method="post"><select name="status" aria-label="Змінити статус" onchange="this.form.submit()"><option value="NotStarted" selected="@(task.Status == TaskState.NotStarted)">Не розпочато</option><option value="InProgress" selected="@(task.Status == TaskState.InProgress)">У процесі</option><option value="Completed" selected="@(task.Status == TaskState.Completed)">Виконано</option></select></form>
+                        <a class="icon-button" asp-action="Edit" asp-route-id="@task.Id" aria-label="Редагувати завдання">✎</a>
+                        <form asp-action="Delete" asp-route-id="@task.Id" method="post" data-confirm-delete><button class="icon-button danger-icon" type="submit" aria-label="Видалити завдання">×</button></form>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>

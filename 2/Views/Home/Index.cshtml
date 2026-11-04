@@ -1,0 +1,66 @@
+﻿@model DashboardViewModel
+@{
+    ViewData["Title"] = "Огляд";
+    ViewData["ActivePage"] = "Dashboard";
+    var today = DateTime.Today.ToString("dddd, d MMMM yyyy", new System.Globalization.CultureInfo("uk-UA"));
+    var displayName = User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value ?? User.Identity?.Name ?? "Студент";
+    var initial = displayName.Length == 0 ? "S" : displayName[..1].ToUpperInvariant();
+}
+<header class="page-header">
+    <div><p class="eyebrow">@today</p><h1>Мій навчальний простір</h1><p class="page-subtitle">Плануй навчання. Досягай більшого.</p></div>
+    <div class="profile-chip"><span class="profile-avatar" data-profile-initials>@initial</span><span data-profile-name>@displayName</span></div>
+</header>
+
+<section class="welcome-banner">
+    <div><span class="welcome-kicker">ТВІЙ ПРОСТІР ДЛЯ ЗРОСТАННЯ</span><h2>Привіт, <span data-greeting-name>@displayName</span>! 👋</h2><p>Кожен маленький крок наближає до великої мети. Що плануєш сьогодні?</p></div>
+    <span class="welcome-decoration" aria-hidden="true">✦</span>
+</section>
+
+<section class="stats-grid" aria-label="Огляд завдань">
+    <article class="stat-card"><div class="stat-label"><span class="stat-icon blue">▤</span>Усього завдань</div><strong>@Model.TotalTasks</strong><span class="stat-note">Усі навчальні плани</span></article>
+    <article class="stat-card"><div class="stat-label"><span class="stat-icon green">✓</span>Виконано</div><strong>@Model.CompletedTasks</strong><span class="stat-note">Можеш собою пишатися</span></article>
+    <article class="stat-card"><div class="stat-label"><span class="stat-icon amber">◷</span>У процесі</div><strong>@Model.InProgressTasks</strong><span class="stat-note">Робота триває</span></article>
+    <article class="stat-card"><div class="stat-label"><span class="stat-icon red">!</span>Прострочено</div><strong>@Model.OverdueTasks</strong><span class="stat-note">Завдання з минулим терміном</span></article>
+</section>
+
+<section class="panel">
+    <div class="section-heading"><div><p class="eyebrow">НА ЧАСІ</p><h2>Найближчі завдання</h2></div><a class="text-link" asp-controller="Tasks" asp-action="Index">Усі завдання <span aria-hidden="true">→</span></a></div>
+    @if (Model.RecentTasks.Count == 0)
+    {
+        <div class="empty-state"><span class="empty-icon">✦</span><h3>Тут з’являться твої завдання</h3><p>Додай перше завдання, щоб розпочати планування.</p><button class="button button-primary" type="button" data-open-task-modal>+ Додати завдання</button></div>
+    }
+    else
+    {
+        <div class="task-list">
+            @foreach (var task in Model.RecentTasks)
+            {
+                var statusClass = task.IsOverdue(DateOnly.FromDateTime(DateTime.Today)) ? "overdue" : task.Status.ToString().ToLowerInvariant();
+                var statusLabel = task.IsOverdue(DateOnly.FromDateTime(DateTime.Today)) ? "Прострочено" : task.Status switch { TaskState.Completed => "Виконано", TaskState.InProgress => "У процесі", _ => "Не розпочато" };
+                <a class="task-row" asp-controller="Tasks" asp-action="Edit" asp-route-id="@task.Id">
+                    <span class="task-check @(task.Status == TaskState.Completed ? "checked" : "")">@(task.Status == TaskState.Completed ? "✓" : "")</span>
+                    <span class="task-main"><strong>@task.Title</strong><span>@task.Category</span></span>
+                    <span class="task-due">@if (task.DueDate.HasValue) { @task.DueDate.Value.ToString("d MMM", new System.Globalization.CultureInfo("uk-UA")) } else { <text>Без терміну</text> }</span>
+                    <span class="status-badge @statusClass">@statusLabel</span>
+                </a>
+            }
+        </div>
+        <div class="panel-footer"><button class="button button-primary" type="button" data-open-task-modal>+ Додати завдання</button></div>
+    }
+</section>
+
+<div class="modal-backdrop" id="task-modal" data-reopen="@(!ViewData.ModelState.IsValid ? "true" : "false")" hidden>
+    <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="task-modal-title">
+        <div class="modal-heading"><div><p class="eyebrow">НОВИЙ ПЛАН</p><h2 id="task-modal-title">Додати завдання</h2></div><button class="icon-button" type="button" data-close-task-modal aria-label="Закрити">×</button></div>
+        <form asp-controller="Home" asp-action="Create" method="post" class="form-stack">
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+            <label asp-for="NewTask.Title"></label><input asp-for="NewTask.Title" placeholder="Наприклад, підготуватися до іспиту"/><span asp-validation-for="NewTask.Title" class="field-error"></span>
+            <label asp-for="NewTask.Description"></label><textarea asp-for="NewTask.Description" rows="3" placeholder="Короткий опис (необов’язково)"></textarea><span asp-validation-for="NewTask.Description" class="field-error"></span>
+            <div class="form-row">
+                <div><label asp-for="NewTask.Category"></label><input asp-for="NewTask.Category" placeholder="Наприклад, Програмування"/><span asp-validation-for="NewTask.Category" class="field-error"></span></div>
+                <div><label asp-for="NewTask.DueDate"></label><input asp-for="NewTask.DueDate"/><span asp-validation-for="NewTask.DueDate" class="field-error"></span></div>
+            </div>
+            <label asp-for="NewTask.Status"></label><select asp-for="NewTask.Status" asp-items="Html.GetEnumSelectList<TaskState>()"></select>
+            <div class="form-actions"><button class="button button-quiet" type="button" data-close-task-modal>Скасувати</button><button class="button button-primary" type="submit">Зберегти завдання</button></div>
+        </form>
+    </section>
+</div>

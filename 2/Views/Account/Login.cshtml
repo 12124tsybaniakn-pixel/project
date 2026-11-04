@@ -1,0 +1,21 @@
+﻿@model LoginViewModel
+@{
+    ViewData["Title"] = "Увійти";
+}
+<div class="auth-wrap">
+    <section class="panel auth-card">
+        <a class="auth-brand" asp-controller="Home" asp-action="Index"><span class="brand-mark">S</span><span>Study<span class="brand-accent">Planner</span></span></a>
+        <p class="eyebrow auth-eyebrow">РАДІ ЗНОВУ БАЧИТИ</p>
+        <h1>З поверненням!</h1>
+        <p class="auth-subtitle">Увійди, щоб продовжити планування навчання.</p>
+        <form asp-action="Login" method="post" class="form-stack auth-form">
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+            <label asp-for="Email"></label><input asp-for="Email" type="email" autocomplete="username" placeholder="name@example.com" autofocus/><span asp-validation-for="Email" class="field-error"></span>
+            <label asp-for="Password"></label><input asp-for="Password" autocomplete="current-password" placeholder="Твій пароль"/><span asp-validation-for="Password" class="field-error"></span>
+            <label class="remember-option"><input asp-for="RememberMe"/> <span>Запам’ятати мене на цьому пристрої</span></label>
+            <button class="button button-primary auth-submit" type="submit">Увійти</button>
+        </form>
+        <p class="auth-switch">Ще не маєш облікового запису? <a asp-action="Register">Створити акаунт</a></p>
+    </section>
+    <p class="auth-footer">Твій навчальний простір — завжди під рукою.</p>
+</div>

@@ -1,0 +1,46 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="theme-color" content="#f5f7fb"/>
+    <title>@ViewData["Title"] · StudyPlanner</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
+</head>
+<body data-authenticated="@(User.Identity?.IsAuthenticated == true ? "true" : "false")">
+<div class="app-shell @(User.Identity?.IsAuthenticated == true ? "authenticated-shell" : "auth-shell")">
+    <aside class="sidebar">
+        <a class="brand" asp-controller="Home" asp-action="Index"><span class="brand-mark">S</span><span>Study<span class="brand-accent">Planner</span></span></a>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <p class="nav-caption">РОБОЧИЙ ПРОСТІР</p>
+            <nav class="side-nav" aria-label="Головна навігація">
+                <a class="@(ViewData["ActivePage"] as string == "Dashboard" ? "active" : "")" asp-controller="Home" asp-action="Index"><span class="nav-icon">⌂</span>Огляд</a>
+                <a class="@(ViewData["ActivePage"] as string == "Tasks" ? "active" : "")" asp-controller="Tasks" asp-action="Index"><span class="nav-icon">✓</span>Мої завдання</a>
+                <a class="@(ViewData["ActivePage"] as string == "Calendar" ? "active" : "")" asp-controller="Calendar" asp-action="Index"><span class="nav-icon">▦</span>Календар</a>
+                <a class="@(ViewData["ActivePage"] as string == "Statistics" ? "active" : "")" asp-controller="Statistics" asp-action="Index"><span class="nav-icon">◷</span>Статистика</a>
+            </nav>
+            <div class="sidebar-bottom">
+                <a class="@(ViewData["ActivePage"] as string == "Settings" ? "active" : "")" asp-controller="Settings" asp-action="Index"><span class="nav-icon">⚙</span>Налаштування</a>
+                <div class="sidebar-version">StudyPlanner <span>v1.0</span></div>
+            </div>
+        }
+    </aside>
+    <main class="main-content">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="session-bar">
+                <span class="session-user">@(User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value ?? User.Identity?.Name)</span>
+                <a class="change-password-link" asp-controller="Account" asp-action="ChangePassword">Змінити пароль</a>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button class="logout-button" type="submit">Вийти</button>
+                </form>
+            </div>
+        }
+        @RenderBody()
+    </main>
+</div>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

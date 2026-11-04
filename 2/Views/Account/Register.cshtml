@@ -1,0 +1,23 @@
+﻿@model RegisterViewModel
+@{
+    ViewData["Title"] = "Створити акаунт";
+}
+<div class="auth-wrap">
+    <section class="panel auth-card auth-card-register">
+        <a class="auth-brand" asp-controller="Home" asp-action="Index"><span class="brand-mark">S</span><span>Study<span class="brand-accent">Planner</span></span></a>
+        <p class="eyebrow auth-eyebrow">ПОЧНИ СВОЮ ІСТОРІЮ</p>
+        <h1>Створи акаунт</h1>
+        <p class="auth-subtitle">Твій особистий простір для впевненого навчання.</p>
+        <form asp-action="Register" method="post" class="form-stack auth-form">
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+            <label asp-for="DisplayName"></label><input asp-for="DisplayName" autocomplete="name" placeholder="Як до тебе звертатися?"/><span asp-validation-for="DisplayName" class="field-error"></span>
+            <label asp-for="Email"></label><input asp-for="Email" type="email" autocomplete="email" placeholder="name@example.com"/><span asp-validation-for="Email" class="field-error"></span>
+            <label asp-for="Password"></label><input asp-for="Password" autocomplete="new-password" placeholder="Створи надійний пароль"/><span asp-validation-for="Password" class="field-error"></span>
+            <p class="password-hint">Щонайменше 8 символів: великі й малі літери, цифра та спеціальний символ.</p>
+            <label asp-for="ConfirmPassword"></label><input asp-for="ConfirmPassword" autocomplete="new-password" placeholder="Введи пароль ще раз"/><span asp-validation-for="ConfirmPassword" class="field-error"></span>
+            <button class="button button-primary auth-submit" type="submit">Створити акаунт</button>
+        </form>
+        <p class="auth-switch">Вже маєш акаунт? <a asp-action="Login">Увійти</a></p>
+    </section>
+    <p class="auth-footer">Плануй навчання. Досягай більшого.</p>
+</div>
